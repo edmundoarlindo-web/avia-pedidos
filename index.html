@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avia · Pedidos</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#AF380E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Avia Pedidos">
+<meta property="og:title" content="Avia · Pronta entrega">
+<meta property="og:description" content="Estoque real de marmitas e caldos congelados. Peça pelo app.">
+<meta property="og:image" content="https://edmundoarlindo-web.github.io/avia-pedidos/thumb.png">
+<meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+/* VOICE: balcão da Avia, acolhedor como cozinha de avó, direto como atacado.
+   IDEA: a tampa da marmita Avia vira vitrine: foto, nome e quantas tem.
+   PICTURE: grade de pratos com fotos reais e o número disponível em destaque.
+   COLOUR and TYPE: manual Avia 2024 — marrom avermelhado #AF380E, bege #FFE8D2, verde musgo #4E5B3C; Poppins em tudo.
+   LAYOUT: cabeçalho terracota com logo e flor; grade de cards; dados e envio no fim; barra do pedido fixa. */
+:root{color-scheme:light dark;--bg:light-dark(#FFF7EF,#1c1310);--card:light-dark(#ffffff,#2a1c17);--ink:light-dark(#3a1f14,#fbeee2);--mute:light-dark(#7d5f52,#cdb3a3);--ter:#AF380E;--ter2:light-dark(#AF380E,#e5825a);--cla:#CF6332;--bege:#FFE8D2;--musgo:light-dark(#4E5B3C,#b7c79a);--menta:light-dark(#E9EADC,#2f3427);--line:light-dark(#f0dccb,#45302a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--cla);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--ter);color:var(--bege);position:relative;overflow:hidden}
+.top .wrap{padding-top:30px;padding-bottom:34px;position:relative;z-index:1}
+.logo{height:56px;width:auto;display:block}
+.top h1{font-weight:700;font-size:clamp(30px,5.5vw,48px);margin:22px 0 8px;color:#fff6ec}
+.top p{margin:0;max-width:46ch;font-weight:300;font-size:17px}
+.upd{display:inline-flex;gap:8px;align-items:center;margin-top:18px;background:rgba(255,232,210,.14);border:1px solid rgba(255,232,210,.35);border-radius:999px;padding:5px 14px;font-size:14px}
+.upd i{width:8px;height:8px;border-radius:50%;background:#cfe0a8;display:inline-block}
+.flor{position:absolute;right:-70px;top:-50px;width:min(360px,62vw);opacity:.16}
+@media(max-width:600px){.logo{height:44px}.flor{right:-110px;top:-30px}}
+</style>
+<header class="top">
+<svg class="flor" viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="m"><rect width="100" height="100" fill="#fff"/><circle cx="50" cy="50" r="19" fill="#000"/></mask></defs><g mask="url(#m)" fill="#FFE8D2"><circle cx="81" cy="50" r="19"/><circle cx="71.92" cy="71.92" r="19"/><circle cx="50" cy="81" r="19"/><circle cx="28.08" cy="71.92" r="19"/><circle cx="19" cy="50" r="19"/><circle cx="28.08" cy="28.08" r="19"/><circle cx="50" cy="19" r="19"/><circle cx="71.92" cy="28.08" r="19"/></g></svg>
+<div class="wrap">
+<img class="logo" src="img/logo.png" alt="Avia Gastronomia">
+<h1>Pronta entrega</h1>
+<p>Marmitas e caldos congelados já produzidos, prontos para sair da nossa cozinha. Escolha as quantidades e mande o pedido pelo WhatsApp.</p>
+<span class="upd"><i></i><span id="upd">Carregando o estoque…</span></span>
+</div>
+</header>
+
+<style>
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:24px 0 14px}
+.ctl button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--musgo);border-color:var(--musgo);color:var(--bg)}
+.ctl .leg{margin-left:auto;font-size:13px;color:var(--mute)}
+.grade{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;transition:box-shadow .2s}
+.card.sel{box-shadow:0 0 0 2px var(--ter2)}
+.foto{position:relative;aspect-ratio:16/10;background:var(--menta)}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;left:12px;top:12px;background:var(--bege);color:#7A2F19;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:500}
+.disp{position:absolute;right:12px;bottom:-22px;background:var(--musgo);color:#fff;border-radius:14px;padding:6px 12px;text-align:center;min-width:76px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.disp b{display:block;font-size:24px;line-height:1.05;font-variant-numeric:tabular-nums}
+.disp span{font-size:11px;opacity:.9}
+.disp.pouco{background:var(--cla)}
+.corpo{padding:16px 16px 16px;display:grid;gap:10px;align-content:start}
+.corpo h3{font-size:18px;font-weight:700;padding-right:84px}
+.corpo p{margin:0;font-size:14px;color:var(--mute);line-height:1.45}
+.qtd{display:flex;align-items:center;gap:8px;margin-top:2px}
+.qtd button{width:44px;height:44px;border-radius:12px;border:0;background:var(--bege);color:#7A2F19;font-size:22px;cursor:pointer}
+.qtd input{width:70px;height:44px;text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.aviso{font-size:13px;color:var(--ter2)}
+.card.esg .foto img{filter:grayscale(1);opacity:.55}.card.esg .disp{background:#8d7d74}
+.card.esg .qtd .aviso{color:var(--musgo)}
+.enc{font-size:13px;color:var(--musgo);font-weight:500}
+.pr{font-weight:700;color:var(--ter2);font-size:17px}.pr span{font-weight:400;font-size:13px;color:var(--mute)}
+.tot .rs{display:block;font-size:14px;color:var(--bege)}.tot .rs b{font-size:18px}
+.vazio{padding:30px;text-align:center;color:var(--mute)}
+.vis{display:inline-flex;margin-left:8px;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.ctl .vis button{border:0;border-radius:0;min-height:40px}
+.grade.lista{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
+.lin{background:var(--card);border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px}
+.lin.sel{box-shadow:0 0 0 2px var(--ter2)}
+.lin img{width:84px;height:56px;border-radius:8px;object-fit:cover;display:block}
+.lin.esg img{filter:grayscale(1);opacity:.55}
+.lin h3{font-size:15px;font-weight:700;line-height:1.2}
+.lin .st{font-size:13px;color:var(--musgo);font-weight:500}.lin .st.pouco{color:var(--cla)}.lin.esg .st{color:var(--mute)}
+.lin .enc{font-size:12px}
+.mini{display:flex;align-items:center;gap:4px}
+.ver{border:0;padding:0;background:none;cursor:zoom-in;display:block;border-radius:8px;text-align:left;color:inherit;font:inherit}
+.ver.nm{cursor:pointer}.ver.nm:hover h3{text-decoration:underline}
+.foto .ver{width:100%;height:100%;border-radius:0}
+@media(max-width:400px){.lin{grid-template-columns:64px minmax(0,1fr);}.lin img{width:64px;height:44px}.lin .mini{grid-column:1/-1;justify-content:flex-end}}
+.mini button{width:44px;height:44px;border-radius:10px;border:0;background:var(--bege);color:#7A2F19;font-size:20px;cursor:pointer}
+.mini input{width:52px;height:44px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+</style>
+<style>
+.atal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:22px}
+.at[hidden]{display:none}
+.at{border-radius:18px;padding:16px 18px;display:grid;gap:8px;align-content:start}
+.at h2{font-size:18px;font-weight:700}
+.at p{margin:0;font-size:14px;line-height:1.45}
+.at .btn{justify-self:start}
+.at.rep{background:var(--ter);color:#fff6ec}.at.rep .btn{background:#fff6ec;color:#7A2F19}
+.at.kit{background:var(--menta)}.at.kit h2{color:var(--musgo)}.at.kit p{color:var(--mute)}
+.ok{font-size:13px;min-height:1em;margin:0}
+</style>
+<main class="wrap">
+<div class="atal">
+<div class="at rep" id="boxRep" hidden><h2>Repetir meu último pedido</h2><p id="repTxt"></p><button class="btn" type="button" id="repetir">Repetir este pedido</button><p class="ok" id="repOk" aria-live="polite"></p></div>
+<div class="at kit"><h2>Kit 30 variado</h2><p>Sem tempo para escolher? Montamos 30 unidades com os pratos que mais temos prontos. Depois é só ajustar.</p><button class="btn" type="button" id="kit">Montar kit 30 variado</button><p class="ok" id="kitOk" aria-live="polite"></p></div>
+</div>
+<div class="ctl" role="group" aria-label="Filtrar pratos">
+<button data-f="todos" aria-pressed="true">Todos</button>
+<button data-f="marmita" aria-pressed="false">Marmitas 300 g</button>
+<button data-f="sopa" aria-pressed="false">Caldos 400 g</button>
+<span class="vis" role="group" aria-label="Visualização"><button data-v="lista" aria-pressed="true">Lista</button><button data-v="fotos" aria-pressed="false">Fotos</button></span>
+<span class="leg" id="leg">Pedido mínimo de 30 unidades · 4 por prato · esgotados podem ser encomendados · digite seu CNPJ no cadastro para ver os preços</span>
+</div>
+<ul class="grade" id="grade"><li class="vazio">Carregando os pratos…</li></ul>
+
+<style>
+.dados{background:var(--menta);border-radius:20px;padding:22px;margin:30px 0 24px;display:grid;gap:16px}
+.dados h2{font-size:24px;font-weight:700;color:var(--musgo)}
+.dados fieldset{border:0;padding:0;margin:0;display:grid;gap:12px}
+.dados legend{font-weight:700;font-size:15px;margin-bottom:4px;color:var(--musgo)}
+.dados label{display:grid;gap:4px;font-weight:500;font-size:14px}
+.dados input,.dados select{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--card);width:100%;font:inherit;font-size:16px;color:inherit}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.opc{display:flex;gap:8px;flex-wrap:wrap}
+.opc label{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:400}
+.opc input{width:auto}
+.nota{font-size:14px;color:var(--mute);margin:0}
+.erro{color:var(--ter2);font-size:13px;min-height:1em}
+.resumoCad{background:var(--card);border-radius:14px;padding:14px 16px;display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.resumoCad b{display:block}.resumoCad span{font-size:14px;color:var(--mute)}
+.lnk{background:none;border:0;color:var(--ter2);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
+.salvar{justify-self:start}
+</style>
+<section class="dados" aria-labelledby="t2">
+<h2 id="t2">Cadastro e entrega</h2>
+<div class="resumoCad" id="cadOk" hidden><div><b id="cadNome"></b><span id="cadEnd"></span></div><button class="lnk" type="button" id="editar">Editar cadastro</button></div>
+<form id="cad" novalidate>
+<fieldset><legend>Empresa</legend>
+<div class="g">
+<label>CNPJ *<input id="cnpj" inputmode="numeric" autocomplete="off" placeholder="00.000.000/0000-00"><span class="nota" id="achou" aria-live="polite">Já é cliente Avia? Digite o CNPJ e o cadastro aparece sozinho.</span></label>
+<label>Razão social *<input id="razao" autocomplete="organization"></label>
+</div>
+<div class="g">
+<label>Nome fantasia<input id="fantasia"></label>
+<label>Inscrição estadual<input id="ie" placeholder="número ou &quot;isento&quot;"></label>
+</div>
+</fieldset>
+<fieldset><legend>Endereço de entrega</legend>
+<div class="g">
+<label>CEP *<input id="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"></label>
+<label>Rua / avenida *<input id="rua" autocomplete="address-line1"></label>
+</div>
+<div class="g">
+<label>Número *<input id="num"></label>
+<label>Complemento<input id="comp" placeholder="sala, andar, bloco"></label>
+<label>Bairro *<input id="bairro"></label>
+<label>Cidade *<input id="cidade" value="São Paulo"></label>
+</div>
+</fieldset>
+<fieldset><legend>Contato</legend>
+<div class="g">
+<label>Nome de quem recebe *<input id="nom" autocomplete="name"></label>
+<label>Telefone / WhatsApp *<input id="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"></label>
+<label>E-mail para nota fiscal *<input id="email" type="email" autocomplete="email"></label>
+</div>
+</fieldset>
+<p class="erro" id="erro"></p>
+<button class="btn salvar" type="submit">Salvar cadastro</button>
+<p class="nota">O cadastro fica salvo neste aparelho e vai junto com cada pedido, para a Avia emitir a nota e entregar.</p>
+</form>
+<fieldset><legend>Entrega deste pedido</legend>
+<label style="max-width:320px">Vendedor *<select id="vend"><option value="">Selecione</option><option>Maria do Céu</option><option>Edmundo</option></select></label>
+<p class="nota" id="soEnc" hidden>Este pedido tem itens <b>sob encomenda</b>: tudo sai numa entrega só, e a Avia informa a data pelo WhatsApp. Quer receber já o que tem pronto? Faça um pedido só com os itens disponíveis.</p>
+<div class="opc" id="boxQuando" role="radiogroup" aria-label="Quando entregar">
+<label><input type="radio" name="quando" value="Pronta entrega (o quanto antes)" checked> Pronta entrega (o quanto antes)</label>
+<label><input type="radio" name="quando" value="Próximo dia útil"> Próximo dia útil</label>
+<label><input type="radio" name="quando" value="Outra data"> Outra data</label>
+</div>
+<div class="g">
+<label id="lData" hidden>Data<input id="dat" type="date"></label>
+<label>Melhor horário para receber<input id="hora" placeholder="ex.: 9h às 11h, depois das 14h"></label>
+<label>Observação<input id="obs" placeholder="portaria, doca, quem procurar"></label>
+</div>
+</fieldset>
+<p class="nota">Itens esgotados ou acima do disponível entram como <b>sob encomenda</b>, e a Avia informa a data de entrega. Todo pedido é confirmado pela Avia no WhatsApp. Frete: R$ 20 na cidade de São Paulo, R$ 30 em Osasco, Barueri e Santana de Parnaíba; outras cidades, a combinar. Pedido com encomenda sai numa entrega só, com um frete.</p>
+</section>
+</main>
+
+<style>
+.barra{position:fixed;left:0;right:0;bottom:0;background:#3a1f14;color:var(--bege);padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:5}
+.barra .wrap{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;justify-content:space-between}
+.tot b{font-size:26px;font-weight:700;color:#fff6ec}.tot{font-size:15px}
+.acoes{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--cla);color:#fff;font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.sec{background:transparent;color:var(--bege);border:1px solid rgba(255,232,210,.5);font-weight:500}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.msg{font-size:13px;width:100%;margin:0;opacity:.85}
+.prog{width:100%;display:grid;gap:4px}
+.trilho{position:relative;height:10px;border-radius:999px;background:rgba(255,232,210,.18);overflow:hidden}
+.trilho i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--cla);border-radius:999px;transition:width .3s}
+.trilho i.meta{background:#cfe0a8}
+.trilho b{position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,232,210,.6)}
+.meta{font-size:13px;color:#fff6ec;font-weight:500}
+@media(max-width:600px){.barra{padding-top:10px}.tot b{font-size:22px}.btn{min-height:44px;padding:0 14px}.ctl .leg{margin-left:0;width:100%}}
+</style>
+<div class="barra"><div class="wrap">
+<div class="prog"><div class="trilho" aria-hidden="true"><i id="pbar"></i><b></b></div><span class="meta" id="meta" aria-live="polite">Pedido mínimo: 30 unidades · com 60 ganhe 1 caldo de brinde</span></div>
+<div class="tot"><b id="tot">0</b> unidades (mín. 30) · <span id="npr">0 pratos</span><span class="rs" id="rs"></span></div>
+<div class="acoes">
+<button class="btn sec" id="cop" type="button">Copiar</button>
+<a class="btn" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar pelo WhatsApp</a>
+</div>
+<p class="msg" id="msg">WhatsApp da Avia: (11) 95778-2036</p>
+</div></div>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(28,19,16,.6);z-index:9;display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.mcx{background:var(--card);border-radius:20px;max-width:520px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;position:relative}
+.mcx img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.mcx .in{padding:18px;display:grid;gap:10px}
+.mcx h3{font-size:22px;font-weight:700}
+.mcx p{margin:0;color:var(--mute);font-size:15px}
+.fechar{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,247,239,.92);color:#3a1f14;font-size:22px;cursor:pointer}
+</style>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mNome"><div class="mcx" id="mcx"></div></div>
+<script>
+{
+const MIN=4,MINTOT=30,META=60,POUCO=8,FONE='5511957782036',$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CAMPOS=['cnpj','razao','fantasia','ie','cep','rua','num','comp','bairro','cidade','nom','tel','email'];
+const OBRIG=['cnpj','razao','cep','rua','num','bairro','cidade','nom','tel','email'];
+let vis='lista';try{vis=localStorage.getItem('aviaVis')||'lista'}catch(e){}
+let D={itens:[],atualizado:''},filtro='todos',cad=null,CLI={};const q={};
+const SAL='avia-pe-2026',enc=t=>new TextEncoder().encode(t),ub=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function busca(c){try{const base=await crypto.subtle.importKey('raw',enc(c),'PBKDF2',false,['deriveKey','deriveBits']);const h=[...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc(SAL+'-id'),iterations:600000,hash:'SHA-256'},base,96))].map(x=>x.toString(16).padStart(2,'0')).join(''),r=CLI[h];if(!r)return null;const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(r.s),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(r.i)},k,ub(r.c))))}catch(e){return null}}
+const dig=v=>v.replace(/\D/g,'');
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let cnpjNovo=false;
+const precoOn=()=>!!cad||cnpjNovo;
+const desc=()=>cad&&cad.cadastrado&&cad.desc?cad.desc:0;
+const pu=i=>Math.round((i.preco||0)*(1-desc())*100)/100;
+function regiao(){const c=dig((cad&&cad.cep)||$('cep').value||'');if(c.length!==8)return null;const n=+c.slice(0,5);
+  if((n>=1000&&n<=5999)||(n>=8000&&n<=8499))return{nome:'São Paulo (capital)',v:20};
+  if((n>=6000&&n<=6299)||(n>=6400&&n<=6549))return{nome:n<6300?'Osasco':n<6500?'Barueri':'Santana de Parnaíba',v:30};
+  return{nome:'fora da área padrão',v:null}}
+const ptxt=i=>precoOn()&&i.preco?' · '+brl(pu(i)):'';
+function cnpjOk(c){c=dig(c);if(c.length!==14||/^(\d)\1+$/.test(c))return false;const calc=n=>{let s=0,p=n-7;for(let i=0;i<n;i++){s+=+c[i]*p--;if(p<2)p=9}const r=s%11;return r<2?0:11-r};return calc(12)==+c[12]&&calc(13)==+c[13]}
+const fmtCnpj=v=>{v=dig(v).slice(0,14);return v.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2')};
+try{cad=JSON.parse(localStorage.getItem('aviaCad')||'null')}catch(e){}
+function mostraCad(){
+  const ok=!!cad;$('cadOk').hidden=!ok;$('cad').hidden=ok;
+  if(ok){$('cadNome').textContent=(cad.cadastrado?'Cliente Avia: ':'')+(cad.fantasia||cad.razao)+' · CNPJ '+cad.cnpj;$('cadEnd').textContent=cad.cadastrado?[cad.endereco,cad.nom,cad.tel].filter(Boolean).join(' · '):`${cad.rua}, ${cad.num}${cad.comp?' – '+cad.comp:''}, ${cad.bairro}, ${cad.cidade} · ${cad.nom} ${cad.tel}`}
+  else if(cad===null){}
+  mostraRep();resumo();
+}
+$('cnpj').addEventListener('input',async e=>{e.target.value=fmtCnpj(e.target.value);const c=dig(e.target.value);if(c.length!==14)return;if(!cnpjOk(c)){$('achou').textContent='CNPJ inválido. Confira os números.';return}$('achou').textContent='Procurando seu cadastro…';const r=await busca(c);if(r){cad=Object.assign({cnpj:fmtCnpj(c),cadastrado:true},r);try{localStorage.setItem('aviaCad',JSON.stringify(cad))}catch(e){}$('achou').textContent='';mostraCad();render()}else{cnpjNovo=true;$('achou').textContent='CNPJ novo para nós: preencha os dados abaixo. Os preços da tabela B2B já aparecem nos pratos.';render()}});
+$('cep').addEventListener('input',e=>{let v=dig(e.target.value).slice(0,8);e.target.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;resumo()});
+$('cad').addEventListener('submit',e=>{e.preventDefault();const c={};CAMPOS.forEach(k=>c[k]=$(k).value.trim());
+  const falta=OBRIG.filter(k=>!c[k]);if(falta.length){$('erro').textContent='Preencha os campos com *.';$(falta[0]).focus();return}
+  if(!cnpjOk(c.cnpj)){$('erro').textContent='CNPJ inválido. Confira os números.';$('cnpj').focus();return}
+  if(dig(c.cep).length!==8){$('erro').textContent='CEP precisa ter 8 números.';$('cep').focus();return}
+  if(!/^\S+@\S+\.\S+$/.test(c.email)){$('erro').textContent='E-mail inválido.';$('email').focus();return}
+  $('erro').textContent='';cad=c;try{localStorage.setItem('aviaCad',JSON.stringify(c))}catch(e){}mostraCad();render()});
+$('editar').addEventListener('click',()=>{CAMPOS.forEach(k=>$(k).value=cad[k]||'');if(cad.cadastrado){$('rua').value=cad.endereco||'';$('achou').textContent='Confira e complete os dados.'}$('cadOk').hidden=true;$('cad').hidden=false;$('cnpj').focus();cad=null;resumo()});
+document.querySelectorAll('input[name=quando]').forEach(r=>r.addEventListener('change',()=>{$('lData').hidden=quando()!=='Outra data';resumo()}));
+const quando=()=>document.querySelector('input[name=quando]:checked').value;
+function render(){
+  const its=D.itens.filter(i=>filtro==='todos'||i.tipo===filtro).slice().sort((a,b)=>(b.disp>0)-(a.disp>0)||a.nome.localeCompare(b.nome,'pt'));
+  $('grade').className='grade'+(vis==='lista'?' lista':'');
+  if(vis==='lista'){$('grade').innerHTML=its.length?its.map(i=>{const v=q[i.cod]||0,esg=i.disp<=0,pouco=!esg&&i.disp<=POUCO,p=parte(i);return `<li class="lin${esg?' esg':''}${v?' sel':''}"><button type="button" class="ver" data-v="${esc(i.cod)}" aria-label="Ver foto do prato ${esc(i.nome)}"><img src="img/emb/${esc(i.cod)}.webp" alt="" loading="lazy" width="84" height="56"></button><div><button type="button" class="ver nm" data-v="${esc(i.cod)}"><h3>${esc(i.nome)}</h3></button><div class="st${pouco?' pouco':''}">${esg?'Esgotado · encomende':pouco?'Últimas unidades':i.disp+' disponíveis'} · ${i.tipo==='sopa'?'400 g':'300 g'}${ptxt(i)}</div>${p.enc?`<div class="enc">${p.pr?p.pr+' pronta + ':''}${p.enc} encomenda</div>`:''}${v&&v<MIN?'<div class="aviso">mínimo '+MIN+'</div>':''}</div><div class="mini"><button type="button" data-c="${esc(i.cod)}" data-d="-1" aria-label="Menos ${esc(i.nome)}">−</button><input inputmode="numeric" data-c="${esc(i.cod)}" value="${v||''}" placeholder="0" aria-label="Quantidade de ${esc(i.nome)}"><button type="button" data-c="${esc(i.cod)}" data-d="1" aria-label="Mais ${esc(i.nome)}">+</button></div></li>`}).join(''):'<li class="vazio">Nenhum prato nesta categoria agora.</li>';resumo();return}
+  $('grade').innerHTML=its.length?its.map(i=>{const v=q[i.cod]||0,esg=i.disp<=0,pouco=!esg&&i.disp<=POUCO;
+  return `<li class="card${esg?' esg':''}${v?' sel':''}"><div class="foto"><button type="button" class="ver" data-v="${esc(i.cod)}" aria-label="Ampliar foto do prato ${esc(i.nome)}"><img src="img/${esc(i.cod)}.webp" alt="" loading="lazy" width="480" height="300"></button><span class="tag">${i.tipo==='sopa'?'Caldo 400 g':'Marmita 300 g'}</span>
+  <div class="disp${pouco?' pouco':''}">${esg?'<b>0</b><span>esgotado</span>':pouco?'<b style="font-size:15px;line-height:1.2">últimas</b><span>unidades</span>':'<b>'+i.disp+'</b><span>disponíveis</span>'}</div></div>
+  <div class="corpo"><h3>${esc(i.nome)}</h3>${i.desc&&i.desc!==i.nome?'<p>'+esc(i.desc)+'</p>':''}${precoOn()&&i.preco?'<div class="pr">'+brl(pu(i))+' <span>por unidade</span></div>':''}
+  <div class="qtd"><button type="button" data-c="${esc(i.cod)}" data-d="-1" aria-label="Menos ${esc(i.nome)}">−</button><input inputmode="numeric" data-c="${esc(i.cod)}" value="${v||''}" placeholder="0" aria-label="Quantidade de ${esc(i.nome)}"><button type="button" data-c="${esc(i.cod)}" data-d="1" aria-label="Mais ${esc(i.nome)}">+</button><span class="aviso">${v&&v<MIN?'mínimo '+MIN:''}</span></div>${(()=>{const p=parte(i);return p.enc?`<div class="enc">${p.pr?p.pr+' pronta entrega + ':''}${p.enc} sob encomenda</div>`:esg?'<div class="enc">Esgotado: pode encomendar</div>':''})()}</div></li>`}).join(''):'<li class="vazio">Nenhum prato nesta categoria agora.</li>';
+  resumo();
+}
+function setQ(c,v){const i=D.itens.find(x=>x.cod===c);if(!i)return;v=Math.max(0,Math.min(999,v|0));if(v)q[c]=v;else delete q[c]}
+const parte=i=>{const v=q[i.cod]||0,pr=Math.min(v,Math.max(0,i.disp));return{pr,enc:v-pr}};
+let pid='';
+function texto(){
+  if(!pid){const n=new Date(),p=x=>String(x).padStart(2,'0');pid='PE-'+p(n.getDate())+p(n.getMonth()+1)+'-'+p(n.getHours())+p(n.getMinutes())+'-'+Math.random().toString(36).slice(2,5).toUpperCase()}
+  const sel=D.itens.filter(i=>q[i.cod]).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));const lin=(n,i)=>`• ${n} × ${i.nome} (${i.cod})`+(i.preco?` – ${brl(pu(i))} = ${brl(Math.round(pu(i)*n*100)/100)}`:''),lp=sel.filter(i=>parte(i).pr).map(i=>lin(parte(i).pr,i)),le=sel.filter(i=>parte(i).enc).map(i=>lin(parte(i).enc,i)),cc=contas();
+  const tot=Object.values(q).reduce((a,b)=>a+b,0),qd=quando(),d=le.length?'Pedido com encomenda – entrega única, a Avia informa a data':(qd==='Outra data'&&$('dat').value?$('dat').value.split('-').reverse().join('/'):qd),c=cad||{};
+  return `Olá, Avia! Pedido de PRONTA ENTREGA (app) ${pid}\nVENDEDOR: ${$('vend').value}\n${lp.length?'\nPRONTA ENTREGA:\n'+lp.join('\n')+'\n':''}${le.length?'\nSOB ENCOMENDA (a Avia informa a data):\n'+le.join('\n')+'\n':''}Total: ${tot} unidades\nProdutos: ${brl(cc.sub)}${desc()?' (tabela B2B com '+Math.round(desc()*100)+'% de desconto)':' (tabela B2B)'}\nFrete: ${cc.r?cc.fr!=null?brl(cc.fr)+' ('+cc.r.nome+')':'a combinar ('+cc.r.nome+')':'a calcular'}${cc.fr!=null?'\nTOTAL: '+brl(cc.sub+cc.fr):''}${le.length?'\n(Pedido com encomenda: tudo numa entrega só, um frete.)':''}${tot>=META?'\nBRINDE: 1 caldo (pedido com '+META+' ou mais unidades)':''}\n\nENTREGA: ${d} | Horário: ${$('hora').value.trim()||'qualquer horário comercial'}${$('obs').value.trim()?' | Obs.: '+$('obs').value.trim():''}\n\n${c.cadastrado?'CADASTRO (cliente já cadastrado na Avia)':'CADASTRO (cliente novo)'}\nCNPJ: ${c.cnpj}\nRazão social: ${c.razao||'-'}\nNome fantasia: ${c.fantasia||'-'}\nIE: ${c.ie||'-'}\nEndereço: ${c.cadastrado?c.endereco:`${c.rua}, ${c.num}${c.comp?' - '+c.comp:''} - ${c.bairro} - ${c.cidade} - CEP ${c.cep}`}\nContato: ${c.nom||'-'} | ${c.tel||'-'} | ${c.email||'-'}\n\n(Estoque consultado em ${D.atualizado})`;
+}
+function contas(){const sel=D.itens.filter(i=>q[i.cod]);const sub=Math.round(sel.reduce((a,i)=>a+pu(i)*q[i.cod],0)*100)/100,r=regiao();return{sub,r,fr:r&&r.v!=null?r.v:null}}
+function resumo(){
+  pid='';{const c=contas(),t=Object.values(q).reduce((a,b)=>a+b,0);$('rs').innerHTML=!precoOn()||!t?'':`Produtos <b>${brl(c.sub)}</b> · ${c.r?c.fr!=null?'frete '+brl(c.fr)+' · total <b>'+brl(c.sub+c.fr)+'</b>':'frete a combinar':'frete pelo CEP de entrega'}`;
+  $('leg').textContent='Pedido mínimo de 30 unidades · 4 por prato · esgotados podem ser encomendados'+(precoOn()?(desc()?' · preços com o seu desconto':' · preços da tabela B2B'):' · digite seu CNPJ no cadastro para ver os preços')}
+  const tot=Object.values(q).reduce((a,b)=>a+b,0),n=Object.keys(q).length,baixo=Object.values(q).some(v=>v<MIN),pouco=tot<MINTOT,temEnc=D.itens.some(i=>q[i.cod]&&parte(i).enc),semData=!temEnc&&quando()==='Outra data'&&!$('dat').value,semV=!$('vend').value,ok=n&&!baixo&&!pouco&&cad&&!semData&&!semV;
+  $('boxQuando').hidden=temEnc;$('soEnc').hidden=!temEnc;$('lData').hidden=temEnc||quando()!=='Outra data';
+  const pb=$('pbar');pb.style.width=Math.min(100,tot/META*100)+'%';pb.className=tot>=MINTOT?'meta':'';
+  $('meta').textContent=!tot?'Pedido mínimo: '+MINTOT+' unidades · com '+META+' ganhe 1 caldo de brinde':tot<MINTOT?'Faltam '+(MINTOT-tot)+' para o pedido mínimo de '+MINTOT:tot<META?'Pedido mínimo atingido · faltam '+(META-tot)+' para ganhar 1 caldo de brinde':'Você ganhou 1 caldo de brinde neste pedido';
+  $('tot').textContent=tot;$('npr').textContent=n+(n===1?' prato':' pratos');
+  $('wa').setAttribute('aria-disabled',ok?'false':'true');$('wa').href=ok?'https://wa.me/'+FONE+'?text='+encodeURIComponent(texto()):'#';
+  $('msg').textContent=!n?'Escolha os pratos acima. WhatsApp da Avia: (11) 95778-2036':baixo?'Cada prato precisa de pelo menos '+MIN+' unidades.':pouco?'Pedido mínimo de '+MINTOT+' unidades. Faltam '+(MINTOT-tot)+'.':!cad?'Preencha e salve o cadastro abaixo para enviar.':semData?'Escolha a data de entrega.':semV?'Escolha o vendedor.':'Tudo certo: toque em Enviar pelo WhatsApp.';
+}
+const passo=b=>{const c=b.dataset.c,cur=q[c]||0,d=+b.dataset.d;setQ(c,cur===0&&d>0?MIN:cur>0&&cur<=MIN&&d<0?0:cur+d)};
+let aberto='',volta=null;
+function modal(){const i=D.itens.find(x=>x.cod===aberto);if(!i)return;const v=q[i.cod]||0,esg=i.disp<=0,pouco=!esg&&i.disp<=POUCO,p=parte(i);
+  $('mcx').innerHTML=`<button type="button" class="fechar" id="fechar" aria-label="Fechar">×</button><img src="img/${esc(i.cod)}.webp" alt="${esc(i.desc||i.nome)}"><div class="in"><h3 id="mNome">${esc(i.nome)}</h3><p>${esc(i.desc||'')} · ${i.tipo==='sopa'?'caldo 400 g':'marmita 300 g'}</p><div class="st${pouco?' pouco':''}" style="font-weight:500;color:var(--${esg?'mute':pouco?'cla':'musgo'})">${esg?'Esgotado · pode encomendar':pouco?'Últimas unidades':i.disp+' disponíveis'}${ptxt(i)}</div><div class="qtd"><button type="button" data-c="${esc(i.cod)}" data-d="-1" aria-label="Menos">−</button><input inputmode="numeric" data-c="${esc(i.cod)}" value="${v||''}" placeholder="0" aria-label="Quantidade de ${esc(i.nome)}"><button type="button" data-c="${esc(i.cod)}" data-d="1" aria-label="Mais">+</button><span class="aviso">${v&&v<MIN?'mínimo '+MIN:''}</span></div>${p.enc?`<div class="enc">${p.pr?p.pr+' pronta entrega + ':''}${p.enc} sob encomenda</div>`:''}<button class="btn" type="button" id="pronto">Pronto</button></div>`}
+function abrir(c,de){aberto=c;volta=de||null;modal();$('modal').hidden=false;document.body.style.overflow='hidden';$('fechar').focus()}
+function fechar(){$('modal').hidden=true;aberto='';document.body.style.overflow='';if(volta&&document.contains(volta))volta.focus()}
+$('modal').addEventListener('click',e=>{if(e.target===$('modal')||e.target.closest('#fechar,#pronto')){fechar();return}const b=e.target.closest('button[data-c]');if(!b)return;passo(b);render();modal();$('mcx').querySelector(`button[data-c][data-d="${b.dataset.d}"]`).focus()});
+$('modal').addEventListener('change',e=>{const i=e.target.closest('input[data-c]');if(!i)return;setQ(i.dataset.c,parseInt(i.value,10)||0);render();modal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)fechar()});
+document.addEventListener('focusin',e=>{if(e.target.matches('input[data-c]'))setTimeout(()=>{try{e.target.select()}catch(x){}},0)});
+$('grade').addEventListener('click',e=>{const w=e.target.closest('button.ver');if(w){abrir(w.dataset.v,w);return}const b=e.target.closest('button[data-c]');if(!b)return;passo(b);render()});
+function kit(){const ok=D.itens.filter(i=>i.disp>=5).sort((a,b)=>b.disp-a.disp),ma=ok.filter(i=>i.tipo!=='sopa'),so=ok.filter(i=>i.tipo==='sopa');
+  let pick=[...ma.slice(0,5),...so.slice(0,1)];for(const i of ok){if(pick.length>=6)break;if(!pick.includes(i))pick.push(i)}
+  if(!pick.length){$('kitOk').textContent='Sem estoque para montar o kit agora. Escolha na lista: o que faltar vem sob encomenda.';return}
+  Object.keys(q).forEach(k=>delete q[k]);const n=pick.length,base=Math.max(MIN,Math.floor(MINTOT/n));let resto=Math.max(0,MINTOT-base*n);
+  pick.forEach(i=>{q[i.cod]=base+(resto>0?1:0);if(resto>0)resto--});render();
+  $('kitOk').textContent='Kit montado: '+n+' pratos, '+Object.values(q).reduce((a,b)=>a+b,0)+' unidades. Ajuste as quantidades à vontade.';$('repOk').textContent=''}
+$('kit').addEventListener('click',kit);
+function mostraRep(){const u=cad&&cad.cadastrado&&cad.ult;const its=u?Object.entries(u.itens).filter(([c])=>D.itens.some(i=>i.cod===c)):[];$('boxRep').hidden=!its.length;if(!its.length)return;
+  const nome=c=>(D.itens.find(i=>i.cod===c)||{}).nome||c,t=its.reduce((a,[,n])=>a+n,0);
+  $('repTxt').textContent=(u.data?'Pedido de '+u.data+' · ':'')+t+' unidades: '+its.sort((a,b)=>nome(a[0]).localeCompare(nome(b[0]),'pt')).map(([c,n])=>n+' '+nome(c)).join(', ')+'.'}
+$('repetir').addEventListener('click',()=>{const u=cad&&cad.ult;if(!u)return;Object.keys(q).forEach(k=>delete q[k]);let enc=0;Object.entries(u.itens).forEach(([c,n])=>{const i=D.itens.find(x=>x.cod===c);if(!i)return;q[c]=Math.max(MIN,n);if(q[c]>i.disp)enc++});render();
+  $('repOk').textContent='Pronto: pedido repetido abaixo.'+(enc?' '+enc+(enc===1?' prato vai':' pratos vão')+' como encomenda (sem estoque suficiente).':'')+' Confira e envie.';$('kitOk').textContent=''});
+$('grade').addEventListener('change',e=>{const i=e.target.closest('input[data-c]');if(!i)return;setQ(i.dataset.c,parseInt(i.value,10)||0);render()});
+document.querySelector('.vis').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;vis=b.dataset.v;try{localStorage.setItem('aviaVis',vis)}catch(e){}document.querySelectorAll('.vis button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+document.querySelectorAll('.vis button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===vis));
+document.querySelector('.ctl').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;filtro=b.dataset.f;document.querySelectorAll('.ctl button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+['dat','obs','hora'].forEach(k=>$(k).addEventListener('input',resumo));
+try{$('vend').value=localStorage.getItem('aviaVend')||''}catch(e){}
+$('vend').addEventListener('change',()=>{try{localStorage.setItem('aviaVend',$('vend').value)}catch(e){}resumo()});
+fetch('clientes.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(async j=>{CLI=j;if(cad&&cad.cadastrado){const r=await busca(dig(cad.cnpj));if(r){cad=Object.assign({cnpj:cad.cnpj,cadastrado:true},r);try{localStorage.setItem('aviaCad',JSON.stringify(cad))}catch(e){}mostraCad()}}}).catch(()=>{});
+$('cop').addEventListener('click',async()=>{if(!cad||!Object.keys(q).length){$('msg').textContent='Escolha os pratos e salve o cadastro primeiro.';return}try{await navigator.clipboard.writeText(texto());$('msg').textContent='Pedido copiado. Cole no WhatsApp da Avia: (11) 95778-2036'}catch(e){$('msg').textContent='Não deu para copiar aqui. Use o botão do WhatsApp.'}});
+mostraCad();
+{const bar=document.querySelector('.barra'),fit=()=>{document.body.style.paddingBottom=(bar.offsetHeight+16)+'px'};const roBar=new ResizeObserver(fit);roBar.observe(bar);fit()}
+fetch('dados.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{D=j;$('upd').textContent='Estoque de '+D.atualizado;render();mostraRep()}).catch(()=>{$('upd').textContent='Não foi possível carregar o estoque agora';$('grade').innerHTML='<li class="vazio">Não conseguimos carregar o estoque. Fale com a Avia: (11) 95778-2036</li>'});
+}
+</script>
+</body>
+</html>
