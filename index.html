@@ -105,6 +105,8 @@ button,input{font:inherit;font-size:16px;color:inherit}
 <style>
 .atal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:22px}
 .at[hidden]{display:none}
+.inst{margin-top:22px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}.inst img{border-radius:12px}.inst b{font-size:15px}.inst p{margin:2px 0 0;font-size:13px;color:var(--mute);line-height:1.4}
+@media(max-width:420px){.inst{grid-template-columns:44px minmax(0,1fr)}.inst .btn{grid-column:1/-1;justify-self:stretch}}
 .at{border-radius:18px;padding:16px 18px;display:grid;gap:8px;align-content:start}
 .at h2{font-size:18px;font-weight:700}
 .at p{margin:0;font-size:14px;line-height:1.45}
@@ -114,6 +116,7 @@ button,input{font:inherit;font-size:16px;color:inherit}
 .ok{font-size:13px;min-height:1em;margin:0}
 </style>
 <main class="wrap">
+<div class="inst" id="inst" hidden><img src="img/icone-192.png" alt="" width="44" height="44"><div><b>Instale o app da Avia</b><p id="instTxt">Fica na tela do celular, com a flor da Avia, e abre direto no estoque.</p></div><button class="btn" type="button" id="instBtn">Instalar</button></div>
 <div class="atal">
 <div class="at rep" id="boxRep" hidden><h2>Repetir meu último pedido</h2><p id="repTxt"></p><button class="btn" type="button" id="repetir">Repetir este pedido</button><p class="ok" id="repOk" aria-live="polite"></p></div>
 <div class="at kit"><h2>Kit 30 variado</h2><p>Sem tempo para escolher? Montamos 30 unidades com os pratos que mais temos prontos. Depois é só ajustar.</p><button class="btn" type="button" id="kit">Montar kit 30 variado</button><p class="ok" id="kitOk" aria-live="polite"></p></div>
@@ -329,6 +332,18 @@ function kit(){const ok=D.itens.filter(i=>i.disp>=5).sort((a,b)=>b.disp-a.disp),
   pick.forEach(i=>{q[i.cod]=base+(resto>0?1:0);if(resto>0)resto--});render();
   $('kitOk').textContent='Kit montado: '+n+' pratos, '+Object.values(q).reduce((a,b)=>a+b,0)+' unidades. Ajuste as quantidades à vontade.';$('repOk').textContent=''}
 $('kit').addEventListener('click',kit);
+{const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),inApp=/WhatsApp|Instagram|FBAN|FBAV|; wv\)/.test(ua),movel=ios||/Android/.test(ua);
+  let fora=false;try{fora=window.top!==window.self}catch(e){fora=true}
+  const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  let ev=null;const box=$('inst'),txt=$('instTxt'),bt=$('instBtn');
+  const mostra=(t,botao)=>{box.hidden=false;if(t)txt.textContent=t;bt.hidden=!botao};
+  if(!fora&&!inst&&movel){
+    if(inApp)mostra('Para instalar, abra no navegador: toque nos 3 pontinhos (ou em Compartilhar) e escolha "Abrir no navegador".',false);
+    else if(ios)mostra('No Safari: toque em Compartilhar (quadrado com seta), depois em "Adicionar à Tela de Início".',false);
+    else mostra('No Chrome: toque nos 3 pontinhos ⋮ e em "Instalar app" ou "Adicionar à tela inicial".',false)}
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!fora&&!inst)mostra('Fica na tela do celular, com a flor da Avia, e abre direto no estoque.',true)});
+  bt.addEventListener('click',async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch(e){}ev=null;box.hidden=true});
+  addEventListener('appinstalled',()=>{box.hidden=true})}
 function mostraRep(){const u=cad&&cad.cadastrado&&cad.ult;const its=u?Object.entries(u.itens).filter(([c])=>D.itens.some(i=>i.cod===c)):[];$('boxRep').hidden=!its.length;if(!its.length)return;
   const nome=c=>(D.itens.find(i=>i.cod===c)||{}).nome||c,t=its.reduce((a,[,n])=>a+n,0);
   $('repTxt').textContent=(u.data?'Pedido de '+u.data+' · ':'')+t+' unidades: '+its.sort((a,b)=>nome(a[0]).localeCompare(nome(b[0]),'pt')).map(([c,n])=>n+' '+nome(c)).join(', ')+'.'}
