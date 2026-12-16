@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#AF380E">
+<meta name="robots" content="noindex, nofollow">
+<title>Avia · Cozinha</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icone-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<style>
+@font-face{font-family:P;src:url(fonts/Poppins-Regular.ttf);font-weight:400}
+@font-face{font-family:P;src:url(fonts/Poppins-Medium.ttf);font-weight:500}
+@font-face{font-family:P;src:url(fonts/Poppins-Bold.ttf);font-weight:700}
+:root{--t:#AF380E;--g:#2B1E16;--c:#FFE8D2;--cc:#F8F2EA;--o:#4E5B3C;--m:#6d625a;--l:#E8DDD0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cc);color:var(--g);font-family:P,system-ui,sans-serif;font-size:17px}
+button,input{font-family:inherit}
+.hd{background:var(--t) url(img/flor_cabecalho.png) no-repeat right top/auto 100%;color:#fff;padding:22px 26px 20px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;min-height:96px}
+.hd img.logo{height:40px}
+.hd .tt{flex:1}
+.hd .k{font-size:11px;letter-spacing:3px;color:#FBE3CF}
+.hd h1{margin:2px 0 0;font-size:24px;line-height:1.2}
+.hd button{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:500}
+.wrap{max-width:1100px;margin:0 auto;padding:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.card{background:#fff;border-radius:16px;overflow:hidden;border:0;padding:0;text-align:left;box-shadow:0 2px 8px rgba(43,30,22,.07);cursor:pointer}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--c)}
+.card div{padding:12px 14px 14px}
+.card b{display:block;font-size:17px;line-height:1.25}
+.card small{color:var(--m);font-size:13px}
+h2{display:flex;align-items:center;gap:10px;color:var(--t);font-size:21px;margin:26px 0 12px}
+h2 img{width:24px;height:24px}
+.sec{font-size:13px;letter-spacing:2px;color:var(--m);margin:22px 0 8px;font-weight:500}
+.hero{display:flex;gap:18px;align-items:center;background:#fff;border-radius:16px;padding:14px;margin-bottom:18px}
+.hero img{width:150px;height:112px;object-fit:cover;border-radius:12px}
+.hero b{font-size:22px;display:block}
+.hero small{color:var(--m)}
+.tabs{display:flex;gap:10px;margin-bottom:16px}
+.tabs button{flex:1;border:2px solid var(--t);background:#fff;color:var(--t);border-radius:14px;padding:16px 10px;font-size:18px;font-weight:700}
+.tabs button.on{background:var(--t);color:#fff}
+.box{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0}
+.row label{flex:1;min-width:200px;font-weight:500;font-size:17px}
+.row label small{display:block;font-weight:400;color:var(--m);font-size:13px}
+.num{display:flex;align-items:center;gap:8px}
+.num button{width:58px;height:58px;border-radius:14px;border:0;background:var(--c);color:var(--t);font-size:28px;font-weight:700}
+.num input{width:130px;height:58px;border:2px solid var(--l);border-radius:14px;text-align:center;font-size:24px;font-weight:700;color:var(--g)}
+.seg{display:flex;gap:8px}
+.seg button{border:2px solid var(--o);background:#fff;color:var(--o);border-radius:12px;padding:14px 18px;font-size:16px;font-weight:700}
+.seg button.on{background:var(--o);color:#fff}
+.go{width:100%;border:0;background:var(--t);color:#fff;border-radius:16px;padding:20px;font-size:21px;font-weight:700;margin-top:6px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:6px 0 4px}
+.kp div{background:#fff;border-top:5px solid var(--t);border-radius:12px;padding:12px 14px}
+.kp small{display:block;font-size:11px;letter-spacing:2px;color:var(--m)}
+.kp b{display:block;font-size:26px;color:var(--t);margin-top:2px}
+.kp span{font-size:13px;color:var(--m)}
+.base{background:#fff;border-radius:16px;margin-bottom:14px;overflow:hidden}
+.base .bh{background:var(--g);color:var(--c);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.base .bh b{font-size:18px}
+.base .bh span{font-size:14px}
+.it{display:flex;align-items:center;border-bottom:1px solid var(--cc);min-height:58px;cursor:pointer}
+.it:last-child{border-bottom:0}
+.ck{width:26px;height:26px;border:2px solid var(--t);border-radius:7px;margin:0 14px 0 16px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
+.it.ok .ck{background:var(--t)}
+.it.ok .nm{opacity:.45;text-decoration:line-through}
+.nm{flex:1;padding:8px 0;font-size:17px}
+.nm small{display:block;font-size:12.5px;color:var(--m)}
+.qt{min-width:120px;text-align:right;padding:0 16px;font-size:20px;font-weight:700}
+.qt small{display:block;font-size:12px;font-weight:400;color:var(--m)}
+.tag{display:inline-block;background:#FFE3A3;color:#6b4a00;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:500;margin-left:6px}
+.note{background:var(--c);border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.55;margin:10px 0}
+.mt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.mt div{background:var(--o);color:#fff;border-radius:12px;padding:12px 14px}
+.mt small{display:block;font-size:12.5px;color:#E3E8D8}
+.mt b{font-size:22px}
+.pin{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--t) url(img/flor_cabecalho.png) no-repeat right top/320px auto;color:#fff;padding:30px}
+.pin img{height:64px;margin-bottom:14px}
+.dots{display:flex;gap:16px;margin:24px 0}
+.dots i{width:22px;height:22px;border-radius:50%;border:2px solid #fff}
+.dots i.f{background:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,92px);gap:14px}
+.pad button{height:80px;border-radius:20px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:30px;font-weight:500}
+.err{min-height:24px;color:#FFE8D2;font-weight:500;margin-top:6px}
+.ft{color:var(--m);font-size:12.5px;text-align:center;padding:20px 10px 34px}
+.hide{display:none!important}
+@media (max-width:620px){.hero img{width:100px;height:80px}.qt{min-width:90px;font-size:17px}.num input{width:96px}}
+</style>
+</head>
+<body>
+<div id="pinv" class="pin">
+  <img src="img/logo_avia_creme.png" alt="Avia">
+  <div style="font-size:13px;letter-spacing:3px;color:#FBE3CF">COZINHA</div>
+  <div style="font-size:22px;font-weight:700;margin-top:6px">Digite a senha da cozinha</div>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad"></div>
+  <div class="err" id="perr"></div>
+</div>
+
+<div id="app" class="hide">
+  <div class="hd">
+    <button id="back" class="hide">‹ Voltar</button>
+    <img class="logo" src="img/logo_avia_creme.png" alt="Avia">
+    <div class="tt"><div class="k" id="hk">RECEITAS · COZINHA</div><h1 id="ht">Escolha a receita</h1></div>
+  </div>
+  <div class="wrap" id="home"><div class="grid" id="grid"></div></div>
+  <div class="wrap hide" id="rec"></div>
+  <div class="ft" id="foot"></div>
+</div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let D=null, cfg={log_url:''};
+const devId=LS.get('cz_dev',null)||(()=>{const id='T'+Math.random().toString(36).slice(2,8).toUpperCase();LS.set('cz_dev',id);return id})();
+
+/* ---------- PIN e decifra ---------- */
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function abrir(pin){
+  const enc=await (await fetch('receitas.enc.json')).json();
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(enc.salt),iterations:enc.it,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(enc.iv)},key,b64(enc.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+let pinBuf='';
+function drawDots(){[...$('#dots').children].forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length))}
+['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k=>{const b=document.createElement('button');b.textContent=k;if(!k)b.style.visibility='hidden';b.onclick=()=>tecla(k);$('#pad').appendChild(b)});
+async function tecla(k){
+  if(k==='⌫'){pinBuf=pinBuf.slice(0,-1);drawDots();return}
+  if(pinBuf.length>=6)return;
+  pinBuf+=k;drawDots();$('#perr').textContent='';
+  if(pinBuf.length===6){
+    $('#perr').textContent='Abrindo…';
+    try{D=await abrir(pinBuf);LS.set('cz_pin',pinBuf);iniciar()}
+    catch(e){$('#perr').textContent=navigator.onLine||e.name==='OperationError'?'Senha errada. Tente de novo.':'Sem internet no primeiro acesso. Conecte uma vez.';pinBuf='';drawDots()}
+  }
+}
+(async()=>{const p=LS.get('cz_pin',null);if(p){try{D=await abrir(p);iniciar();return}catch(e){LS.set('cz_pin',null)}}})();
+
+/* ---------- formatação ---------- */
+const bn=b=>(D.nomes&&D.nomes[b])||b.replace(/ base$/,'');
+const nf=(v,d)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+function fq(q,u){
+  u=(u||'kg').toLowerCase();
+  if(u==='un'){return nf(Math.ceil(q*10)/10,q<10&&q%1?1:0)+' un'}
+  if(u==='l'){return q<1?nf(Math.round(q*1000),0)+' ml':nf(q,q<10?2:1)+' L'}
+  return q<1?nf(Math.round(q*1000),0)+' g':nf(q,q<10?2:1)+' kg'
+}
+
+/* ---------- cálculo ---------- */
+function calc(p,nP,nG,override){
+  // override: {base, fator} vindo do modo proteína
+  const need={}, order=[];
+  const add=(b,kg)=>{if(!(b in need)){need[b]=0;order.push(b)}need[b]+=kg};
+  p.P.forEach(c=>add(c.b,nP*c.g/1000));
+  p.G.forEach(c=>add(c.b,nG*c.g/1000));
+  // principal sempre primeiro
+  order.sort((a,b)=>(b===p.main)-(a===p.main));
+  const out=[];const done={};
+  const proc=(b)=>{
+    if(done[b])return;done[b]=1;
+    const B=D.bases[b];
+    if(!B){out.push({b,cru:true,kg:need[b]});return}
+    let fator=need[b]/B.r;
+    if(override&&override.base===b){fator=override.fator;need[b]=B.r*fator}
+    const ing=B.ing.map(i=>{
+      const q=i.q*fator; const sub=D.bases[i.n];
+      if(sub){ if(!(i.n in need)){need[i.n]=0;order.push(i.n)} need[i.n]+=q }
+      return {...i,ql:q,qb:i.a&&i.a<1?q/i.a:null,sub:!!sub}
+    });
+    out.push({b,B,fator,kg:need[b],ing});
+  };
+  for(let i=0;i<order.length;i++)proc(order[i]);
+  return out;
+}
+
+/* ---------- telas ---------- */
+let cur=null, modo='marm', estado='limpa';
+function iniciar(){
+  $('#pinv').classList.add('hide');$('#app').classList.remove('hide');
+  const g=$('#grid');g.innerHTML='';
+  D.pratos.forEach(p=>{
+    const b=document.createElement('button');b.className='card';
+    b.innerHTML=`<img src="img/${p.c}.webp" alt="" loading="lazy"><div><b>${p.nome}</b><small>${p.c} · ${p.sopa?'pote 400 g':'marmita 300 g'}</small></div>`;
+    b.onclick=()=>abrirPrato(p);g.appendChild(b);
+  });
+  $('#foot').innerHTML=`Fichas técnicas oficiais · versão ${D.versao} · tablet ${devId}<br><a href="#" id="sair" style="color:var(--m)">Trocar senha / sair</a>`;
+  $('#sair').onclick=e=>{e.preventDefault();LS.set('cz_pin',null);location.reload()};
+  $('#back').onclick=voltar;
+  window.onpopstate=()=>{if(cur)mostrarHome()};
+  enviarFila();
+}
+function mostrarHome(){cur=null;$('#rec').classList.add('hide');$('#home').classList.remove('hide');$('#back').classList.add('hide');$('#ht').textContent='Escolha a receita';$('#hk').textContent='RECEITAS · COZINHA';scrollTo(0,0)}
+function voltar(){history.back()}
+function abrirPrato(p){
+  cur=p;history.pushState({p:p.c},'');
+  $('#home').classList.add('hide');$('#rec').classList.remove('hide');$('#back').classList.remove('hide');
+  $('#ht').textContent=p.nome;$('#hk').textContent=p.c+' · RECEITA';
+  modo='marm';estado='limpa';desenhar();scrollTo(0,0);
+}
+function campo(id,label,sub,val,step){
+  return `<div class="row"><label>${label}${sub?`<small>${sub}</small>`:''}</label><div class="num"><button data-d="-${step}" data-f="${id}">−</button><input id="${id}" type="number" inputmode="decimal" min="0" step="${step}" value="${val}"><button data-d="${step}" data-f="${id}">+</button></div></div>`
+}
+function desenhar(){
+  const p=cur, B=D.bases[p.main], pi=B.ing[0], un=p.sopa?'potes de 400 g':'marmitas';
+  let h=`<div class="hero"><img src="img/${p.c}.webp" alt=""><div><b>${p.nome}</b><small>${p.desc||''}</small></div></div>
+  <div class="tabs"><button data-m="marm" class="${modo==='marm'?'on':''}">Quero fazer X ${p.sopa?'potes':'marmitas'}</button><button data-m="prot" class="${modo==='prot'?'on':''}">Tenho X kg de ${pi.n.toLowerCase()}</button></div><div class="box">`;
+  if(modo==='marm'){
+    h+=campo('nP',p.sopa?'Potes de 400 g':'Marmitas de 300 g',null,LS.get('cz_nP_'+p.c,100),10);
+    if(p.G.length)h+=campo('nG','Marmitas de 420 g','escritório / cozinha',LS.get('cz_nG_'+p.c,0),1);
+  }else{
+    h+=campo('qp',`Quanto tem de ${pi.n.toLowerCase()} (${pi.u||'kg'})`,'pese antes de começar',LS.get('cz_qp_'+p.c,pi.q),0.5);
+    if(pi.a&&pi.a<1)h+=`<div class="row"><label>Esse peso é<small>aproveitamento na limpeza: ${nf(pi.a*100,0)}%</small></label><div class="seg"><button data-e="limpa" class="${estado==='limpa'?'on':''}">Limpo</button><button data-e="bruta" class="${estado==='bruta'?'on':''}">Bruto</button></div></div>`;
+    if(p.G.length)h+=campo('nG','Desse lote, quantas de 420 g?','o resto vira 300 g',LS.get('cz_nG2_'+p.c,0),1);
+  }
+  h+=`<button class="go" id="go">Ver receita</button></div><div id="res"></div>`;
+  $('#rec').innerHTML=h;
+  $('#rec').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{modo=b.dataset.m;desenhar()});
+  $('#rec').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{estado=b.dataset.e;desenhar()});
+  $('#rec').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const i=$('#'+b.dataset.f);i.value=Math.max(0,Math.round(((parseFloat(i.value)||0)+parseFloat(b.dataset.d))*100)/100)});
+  $('#go').onclick=gerar;
+}
+const val=id=>{const e=$('#'+id);return e?Math.max(0,parseFloat(String(e.value).replace(',','.'))||0):0};
+function gerar(){
+  const p=cur, B=D.bases[p.main], pi=B.ing[0];
+  let nP,nG,ov=null,res,qinfo='';
+  const gP=(p.P.find(c=>c.b===p.main)||{}).g, gG=(p.G.find(c=>c.b===p.main)||{}).g;
+  if(modo==='marm'){
+    nP=Math.round(val('nP'));nG=Math.round(val('nG'));LS.set('cz_nP_'+p.c,nP);LS.set('cz_nG_'+p.c,nG);
+    if(nP+nG<=0){$('#res').innerHTML='<div class="note">Digite quantas marmitas vai fazer.</div>';return}
+  }else{
+    const q=val('qp');nG=Math.round(val('nG'));LS.set('cz_qp_'+p.c,q);LS.set('cz_nG2_'+p.c,nG);
+    if(q<=0){$('#res').innerHTML='<div class="note">Digite quanto tem de '+pi.n.toLowerCase()+'.</div>';return}
+    const limpa=(estado==='bruta'&&pi.a)?q*pi.a:q;
+    const fator=limpa/pi.q, kg=B.r*fator;
+    const kgG=nG*(gG||0)/1000;
+    nP=Math.max(0,Math.floor((kg-kgG)/(gP/1000)+1e-9));
+    if(kgG>kg){nG=Math.floor(kg/(gG/1000));nP=0}
+    ov={base:p.main,fator};
+    qinfo=`${String(q).replace('.',',')} ${pi.u||'kg'} ${estado==='bruta'?'bruto → '+limpa.toFixed(3).replace('.',',')+' limpo':'limpo'}`;
+  }
+  res=calc(p,nP,nG,ov);
+  const main=res.find(r=>r.b===p.main);
+  let h=`<h2><img src="img/flor_icone.png" alt="">Resultado</h2><div class="kp">
+   <div><small>${p.sopa?'POTES 400 G':'MARMITAS 300 G'}</small><b>${nP}</b><span>${modo==='prot'?'estimativa pelo rendimento da ficha':'meta'}</span></div>
+   ${p.G.length?`<div><small>MARMITAS 420 G</small><b>${nG}</b><span>escritório / cozinha</span></div>`:''}
+   <div><small>${pi.n.toUpperCase()}</small><b>${fq(main.ing[0].ql,pi.u)}</b><span>limpo${main.ing[0].qb?' · bruto ≈ '+fq(main.ing[0].qb,pi.u):''}</span></div>
+   <div><small>${p.sopa?'SOPA PRONTA':'PRONTO (BASE)'}</small><b>${fq(main.kg,'kg')}</b><span>estimativa</span></div></div>
+   <div class="note">Quantidades e rendimento vêm da <b>ficha técnica oficial</b> e são <b>estimativa</b>. Pese a proteína antes e depois de limpar e o lote pronto, e mande para o Ed.</div>`;
+  res.forEach(r=>{
+    if(r.cru){h+=`<div class="base"><div class="bh"><b>${r.b}</b><span>${fq(r.kg,'kg')} pronta</span></div><div class="it"><div class="ck"></div><div class="nm">${r.b}<small>cozida, pronta para montar</small></div><div class="qt">${fq(r.kg,'kg')}</div></div></div>`;return}
+    const conf=/CONFIRMAR/i.test(r.B.st);
+    h+=`<div class="base"><div class="bh"><b>${r.b===p.main?'★ ':''}${bn(r.b)}${conf?'<span class="tag">rendimento a confirmar</span>':''}</b><span>rende ≈ ${fq(r.kg,'kg')} pronto · ${nf(r.fator,2)}× a ficha</span></div>`;
+    r.ing.forEach(i=>{
+      h+=`<div class="it"><div class="ck">✓</div><div class="nm">${i.sub?bn(i.n):i.n}${i.sub?' <span class="tag">pronto · receita abaixo</span>':''}<small>${i.o?i.o:''}</small></div><div class="qt">${fq(i.ql,i.u)}${i.qb?`<small>bruto ≈ ${fq(i.qb,i.u)}</small>`:''}</div></div>`;
+    });
+    if(r.B.o)h+=`<div class="note" style="margin:0;border-radius:0">${r.B.o}</div>`;
+    h+=`</div>`;
+  });
+  if(!p.sopa){
+    h+=`<h2><img src="img/flor_icone.png" alt="">Montagem da marmita 300 g</h2><div class="mt">`+p.P.map(c=>`<div><small>${bn(c.b)}</small><b>${nf(c.g,0)} g</b></div>`).join('')+`</div>`;
+    if(p.G.length)h+=`<div class="sec">MARMITA 420 G</div><div class="mt">`+p.G.map(c=>`<div><small>${bn(c.b)}</small><b>${nf(c.g,0)} g</b></div>`).join('')+`</div>`;
+    const obs=[...p.P,...p.G].filter(c=>c.o).map(c=>'• '+c.o);
+    if(obs.length)h+=`<div class="note">${[...new Set(obs)].join('<br>')}</div>`;
+    h+=`<div class="note">Embalagens: <b>${nP}</b> de 300 g${nG?` e <b>${nG}</b> de 420 g`:''}. Tampas: FAB = data de hoje, VAL = +180 dias.</div>`;
+  }else h+=`<div class="note">Potes de 400 g: <b>${nP}</b>. Tampas: FAB = data de hoje, VAL = +180 dias.</div>`;
+  $('#res').innerHTML=h;
+  $('#res').querySelectorAll('.it').forEach(e=>e.onclick=()=>e.classList.toggle('ok'));
+  $('#res').scrollIntoView({behavior:'smooth'});
+  registrar({prato:p.c+' '+p.nome,modo:modo==='marm'?'por marmitas':'pela proteína',entrada:modo==='marm'?`${nP} de 300 g${nG?' + '+nG+' de 420 g':''}`:qinfo+(nG?` · ${nG} de 420 g`:''),marmitas_300:nP,marmitas_420:nG||0,proteina:pi.n,proteina_kg_limpo:+main.ing[0].ql.toFixed(3),pronto_kg:+main.kg.toFixed(2)});
+}
+
+/* ---------- registro das consultas ---------- */
+function registrar(o){
+  const f=LS.get('cz_fila',[]);
+  f.push({...o,quando:new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}),tablet:LS.get('cz_nome','')||devId});
+  LS.set('cz_fila',f.slice(-500));enviarFila();
+}
+async function enviarFila(){
+  try{const r=await fetch('config.json',{cache:'no-store'});if(r.ok)cfg=await r.json()}catch(e){}
+  if(!cfg.log_url||!navigator.onLine)return;
+  let f=LS.get('cz_fila',[]);
+  while(f.length){
+    try{await fetch(cfg.log_url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(f[0])});f.shift();LS.set('cz_fila',f)}
+    catch(e){break}
+  }
+}
+addEventListener('online',enviarFila);
+setInterval(enviarFila,5*60*1000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
