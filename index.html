@@ -185,8 +185,13 @@ button,input{font:inherit;font-size:16px;color:inherit}
 <button class="btn salvar" type="submit">Salvar cadastro</button>
 <p class="nota">O cadastro fica salvo neste aparelho e vai junto com cada pedido, para a Avia emitir a nota e entregar.</p>
 </form>
-<fieldset><legend>Entrega deste pedido</legend>
+<fieldset><legend>Entrega ou retirada deste pedido</legend>
 <label style="max-width:320px">Vendedor *<select id="vend"><option value="">Selecione</option><option>Maria do Céu</option><option>Edmundo</option></select></label>
+<div class="opc" id="boxModo" role="radiogroup" aria-label="Como receber o pedido">
+<label><input type="radio" name="modo" value="entrega" checked> Entrega (frete pelo CEP)</label>
+<label><input type="radio" name="modo" value="retirada"> Retirada na Avia (sem custo)</label>
+</div>
+<p class="nota" id="notaRet" hidden>Retirada <b>sem custo</b>. A Avia confirma pelo WhatsApp o endereço e o horário em que o pedido estará pronto.</p>
 <p class="nota" id="soEnc" hidden>Este pedido tem itens <b>sob encomenda</b>: tudo sai numa entrega só, e a Avia informa a data pelo WhatsApp. Quer receber já o que tem pronto? Faça um pedido só com os itens disponíveis.</p>
 <div class="opc" id="boxQuando" role="radiogroup" aria-label="Quando entregar">
 <label><input type="radio" name="quando" value="Pronta entrega (o quanto antes)" checked> Pronta entrega (o quanto antes)</label>
@@ -195,11 +200,11 @@ button,input{font:inherit;font-size:16px;color:inherit}
 </div>
 <div class="g">
 <label id="lData" hidden>Data<input id="dat" type="date"></label>
-<label>Melhor horário para receber<input id="hora" placeholder="ex.: 9h às 11h, depois das 14h"></label>
+<label><span id="tHora">Melhor horário para receber</span><input id="hora" placeholder="ex.: 9h às 11h, depois das 14h"></label>
 <label>Observação<input id="obs" placeholder="portaria, doca, quem procurar"></label>
 </div>
 </fieldset>
-<p class="nota">Itens esgotados ou acima do disponível entram como <b>sob encomenda</b>, e a Avia informa a data de entrega. Todo pedido é confirmado pela Avia no WhatsApp. Frete: R$ 20 na cidade de São Paulo, R$ 30 em Osasco, Barueri e Santana de Parnaíba; outras cidades, a combinar. Pedido com encomenda sai numa entrega só, com um frete.</p>
+<p class="nota">Itens esgotados ou acima do disponível entram como <b>sob encomenda</b>, e a Avia informa a data de entrega. Todo pedido é confirmado pela Avia no WhatsApp. Frete: R$ 20 na cidade de São Paulo, R$ 30 em Osasco, Barueri e Santana de Parnaíba; outras cidades, a combinar. Pedido com encomenda sai numa entrega só, com um frete. Retirada na Avia: sem custo.</p>
 </section>
 </main>
 
@@ -299,12 +304,13 @@ let pid='';
 function texto(){
   if(!pid){const n=new Date(),p=x=>String(x).padStart(2,'0');pid='PE-'+p(n.getDate())+p(n.getMonth()+1)+'-'+p(n.getHours())+p(n.getMinutes())+'-'+Math.random().toString(36).slice(2,5).toUpperCase()}
   const sel=D.itens.filter(i=>q[i.cod]).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));const lin=(n,i)=>`• ${n} × ${i.nome} (${i.cod})`+(i.preco?` – ${brl(pu(i))} = ${brl(Math.round(pu(i)*n*100)/100)}`:''),lp=sel.filter(i=>parte(i).pr).map(i=>lin(parte(i).pr,i)),le=sel.filter(i=>parte(i).enc).map(i=>lin(parte(i).enc,i)),cc=contas();
-  const tot=Object.values(q).reduce((a,b)=>a+b,0),qd=quando(),d=le.length?'Pedido com encomenda – entrega única, a Avia informa a data':(qd==='Outra data'&&$('dat').value?$('dat').value.split('-').reverse().join('/'):qd),c=cad||{};
+  const tot=Object.values(q).reduce((a,b)=>a+b,0),qd=quando(),d=(retira()?'RETIRADA NA AVIA (sem frete) – ':'')+(le.length?'Pedido com encomenda – '+(retira()?'retirada única':'entrega única')+', a Avia informa a data':(qd==='Outra data'&&$('dat').value?$('dat').value.split('-').reverse().join('/'):qd)),c=cad||{};
   return `Olá, Avia! Pedido de PRONTA ENTREGA (app) ${pid}\nVENDEDOR: ${$('vend').value}\n${lp.length?'\nPRONTA ENTREGA:\n'+lp.join('\n')+'\n':''}${le.length?'\nSOB ENCOMENDA (a Avia informa a data):\n'+le.join('\n')+'\n':''}Total: ${tot} unidades\nProdutos: ${brl(cc.sub)}${desc()?' (tabela B2B com '+Math.round(desc()*100)+'% de desconto)':' (tabela B2B)'}\nFrete: ${cc.r?cc.fr!=null?brl(cc.fr)+' ('+cc.r.nome+')':'a combinar ('+cc.r.nome+')':'a calcular'}${cc.fr!=null?'\nTOTAL: '+brl(cc.sub+cc.fr):''}${le.length?'\n(Pedido com encomenda: tudo numa entrega só, um frete.)':''}${tot>=META?'\nBRINDE: 1 caldo (pedido com '+META+' ou mais unidades)':''}\n\nENTREGA: ${d} | Horário: ${$('hora').value.trim()||'qualquer horário comercial'}${$('obs').value.trim()?' | Obs.: '+$('obs').value.trim():''}\n\n${c.cadastrado?'CADASTRO (cliente já cadastrado na Avia)':'CADASTRO (cliente novo)'}\nCNPJ: ${c.cnpj}\nRazão social: ${c.razao||'-'}\nNome fantasia: ${c.fantasia||'-'}\nIE: ${c.ie||'-'}\nEndereço: ${c.cadastrado?c.endereco:`${c.rua}, ${c.num}${c.comp?' - '+c.comp:''} - ${c.bairro} - ${c.cidade} - CEP ${c.cep}`}\nContato: ${c.nom||'-'} | ${c.tel||'-'} | ${c.email||'-'}\n\n(Estoque consultado em ${D.atualizado})`;
 }
-function contas(){const sel=D.itens.filter(i=>q[i.cod]);const sub=Math.round(sel.reduce((a,i)=>a+pu(i)*q[i.cod],0)*100)/100,r=regiao();return{sub,r,fr:r&&r.v!=null?r.v:null}}
+function retira(){const m=document.querySelector('input[name=modo]:checked');return !!m&&m.value==='retirada'}
+function contas(){const sel=D.itens.filter(i=>q[i.cod]);const sub=Math.round(sel.reduce((a,i)=>a+pu(i)*q[i.cod],0)*100)/100,r=retira()?{nome:'retirada na Avia, sem custo',v:0}:regiao();return{sub,r,fr:r&&r.v!=null?r.v:null}}
 function resumo(){
-  pid='';{const c=contas(),t=Object.values(q).reduce((a,b)=>a+b,0);$('rs').innerHTML=!precoOn()||!t?'':`Produtos <b>${brl(c.sub)}</b> · ${c.r?c.fr!=null?'frete '+brl(c.fr)+' · total <b>'+brl(c.sub+c.fr)+'</b>':'frete a combinar':'frete pelo CEP de entrega'}`;
+  pid='';{const c=contas(),t=Object.values(q).reduce((a,b)=>a+b,0);$('rs').innerHTML=!precoOn()||!t?'':`Produtos <b>${brl(c.sub)}</b> · ${c.r?c.fr!=null?(retira()?'retirada sem custo':'frete '+brl(c.fr))+' · total <b>'+brl(c.sub+c.fr)+'</b>':'frete a combinar':'frete pelo CEP de entrega'}`;
   $('leg').textContent='Pedido mínimo de 30 unidades · 4 por prato · esgotados podem ser encomendados'+(precoOn()?(desc()?' · preços com o seu desconto':' · preços da tabela B2B'):' · digite seu CNPJ no cadastro para ver os preços')}
   const tot=Object.values(q).reduce((a,b)=>a+b,0),n=Object.keys(q).length,baixo=Object.values(q).some(v=>v<MIN),pouco=tot<MINTOT,temEnc=D.itens.some(i=>q[i.cod]&&parte(i).enc),semData=!temEnc&&quando()==='Outra data'&&!$('dat').value,semV=!$('vend').value,ok=n&&!baixo&&!pouco&&cad&&!semData&&!semV;
   $('boxQuando').hidden=temEnc;$('soEnc').hidden=!temEnc;$('lData').hidden=temEnc||quando()!=='Outra data';
@@ -354,6 +360,7 @@ document.querySelector('.vis').addEventListener('click',e=>{const b=e.target.clo
 document.querySelectorAll('.vis button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===vis));
 document.querySelector('.ctl').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;filtro=b.dataset.f;document.querySelectorAll('.ctl button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 ['dat','obs','hora'].forEach(k=>$(k).addEventListener('input',resumo));
+document.querySelectorAll('input[name=modo]').forEach(r=>r.addEventListener('change',()=>{const ret=retira();$('notaRet').hidden=!ret;$('tHora').textContent=ret?'Melhor horário para retirar':'Melhor horário para receber';$('obs').placeholder=ret?'quem vai retirar, placa do carro':'portaria, doca, quem procurar';resumo()}));
 try{$('vend').value=localStorage.getItem('aviaVend')||''}catch(e){}
 $('vend').addEventListener('change',()=>{try{localStorage.setItem('aviaVend',$('vend').value)}catch(e){}resumo()});
 fetch('clientes.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(async j=>{CLI=j;if(cad&&cad.cadastrado){const r=await busca(dig(cad.cnpj));if(r){cad=Object.assign({cnpj:cad.cnpj,cadastrado:true},r);try{localStorage.setItem('aviaCad',JSON.stringify(cad))}catch(e){}mostraCad()}}}).catch(()=>{});
